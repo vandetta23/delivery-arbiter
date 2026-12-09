@@ -40,11 +40,11 @@ The delivery page is treated as untrusted input. The judging prompt tells the mo
 ## Deployment
 
 - Network: GenLayer Studio testnet
-- Contract address: `REPLACE_WITH_CONTRACT_ADDRESS`
+- Contract address: `0x0d4377182Ea6cb2379830E859aD72fA52258F4B5 `
 
 ## Test results
 
-REPLACE_WITH_REAL_TEST_RESULTS (what you called, what `get_deal` returned for an approved and a rejected delivery)
+create_deal (1 GEN escrow) and submit_delivery (https://example.com) executed and finalized successfully. In evaluate, validators fetched the webpage, ran LLM evaluation, reached consensus (0x4ad2046b5ceba9a4f97288b1a178a2e4d999e8851cee7fd2b26c8a74059e2f43), and updated attempts: 1 with last_verdict: "Missing the required 'Example Domain' heading". Because the verdict rejected the delivery, payout (emit_transfer) has not yet been triggered in live testing. (what you called, what `get_deal` returned for an approved and a rejected delivery)
 
 ## Limitations
 
