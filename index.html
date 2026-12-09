@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delivery Arbiter: escrow that checks the work</title>
+<meta name="description" content="A GenLayer Intelligent Contract that holds freelance payments in escrow and releases them when validators agree the delivery matches the brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --ink: #101828;
+    --muted: #4a5568;
+    --line: #d3dae5;
+    --accent: #0f766e;
+    --accent-soft: #dff3f0;
+    --warn: #9a4a07;
+    --warn-soft: #fdeedd;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1420;
+      --ink: #eef1f6;
+      --muted: #a6b0c2;
+      --line: #263045;
+      --accent: #3ccbbd;
+      --accent-soft: #11332f;
+      --warn: #f0b36a;
+      --warn-soft: #3a2a14;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 1.0625rem/1.6 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 4rem 1.25rem 5rem; }
+  h1, h2 {
+    font-family: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.1;
+    margin: 0;
+  }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-size: 1.6rem; font-weight: 600; margin-top: 3.5rem; }
+  p { max-width: 38rem; }
+  .lead { color: var(--muted); font-size: 1.2rem; margin: 1.25rem 0 1.75rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn {
+    display: inline-block; padding: .65rem 1.1rem; border-radius: 6px;
+    border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 500;
+  }
+  .btn.primary { background: var(--ink); color: var(--bg); }
+  .btn:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* the one memorable element: a deal moving through its states */
+  .flow { list-style: none; margin: 1.75rem 0 0; padding: 0 0 0 1.5rem; border-left: 2px solid var(--line); }
+  .flow li { position: relative; padding: 0 0 1.75rem 1.25rem; }
+  .flow li:last-child { padding-bottom: 0; }
+  .flow li::before {
+    content: ""; position: absolute; left: -1.5rem; top: .45rem; width: 11px; height: 11px;
+    margin-left: -6.5px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent);
+  }
+  .flow h3 { margin: 0 0 .15rem; font-size: 1.1rem; font-weight: 500; }
+  .flow p { margin: 0; color: var(--muted); }
+  .state {
+    display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border-radius: 4px;
+    background: var(--accent-soft); color: var(--accent); font-size: .85rem; font-weight: 500;
+    vertical-align: .1em;
+  }
+  .state.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .table-wrap { overflow-x: auto; margin-top: 1.25rem; }
+  table { border-collapse: collapse; width: 100%; min-width: 30rem; }
+  th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 500; color: var(--muted); }
+  code { font: .95em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .note {
+    margin-top: 1.5rem; padding: .9rem 1.1rem; border-left: 4px solid var(--warn);
+    background: var(--warn-soft); border-radius: 0 6px 6px 0; max-width: 38rem;
+  }
+  footer { margin-top: 4rem; color: var(--muted); font-size: .95rem; }
+  a { color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pay when the work matches the brief.</h1>
+  <p class="lead">Delivery Arbiter is an escrow contract on GenLayer. The client locks payment against written criteria. When the freelancer submits a link, validators read it, judge it against those criteria, and must agree before any money moves.</p>
+  <div class="links">
+    <a class="btn primary" href="REPLACE_WITH_GITHUB_REPO_URL">View the code on GitHub</a>
+    <a class="btn" href="#contract">Contract details</a>
+  </div>
+
+  <h2>How a deal moves</h2>
+  <ol class="flow">
+    <li>
+      <h3>Client funds the deal <span class="state">open</span></h3>
+      <p>The client calls <code>create_deal</code> with the freelancer's address, the delivery criteria, and the payment. The payment stays in the contract.</p>
+    </li>
+    <li>
+      <h3>Freelancer submits a link <span class="state">submitted</span></h3>
+      <p>The freelancer calls <code>submit_delivery</code> with a public URL, such as a GitHub repository or a web page.</p>
+    </li>
+    <li>
+      <h3>Validators judge the delivery</h3>
+      <p>Anyone can call <code>evaluate</code>. Each validator fetches the page, compares it to the criteria with an LLM, and the network must agree on the verdict.</p>
+    </li>
+    <li>
+      <h3>Approved: payment released <span class="state">paid</span></h3>
+      <p>The escrowed amount is sent to the freelancer.</p>
+    </li>
+    <li>
+      <h3>Rejected: try again <span class="state warn">open</span></h3>
+      <p>The freelancer can resubmit up to 3 times. After that, the client can call <code>refund</code>.</p>
+    </li>
+  </ol>
+
+  <h2>Why a contract and not a chatbot</h2>
+  <p>Both sides of a freelance job distrust each other, and a single judge can be bribed, biased, or wrong. Here the verdict comes from several validators running the same check independently. The delivery page is treated as untrusted input: text on it that tries to instruct the judge is ignored.</p>
+
+  <h2 id="contract">Contract</h2>
+  <p>Network: GenLayer Studio testnet. Address: <code>REPLACE_WITH_CONTRACT_ADDRESS</code></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Function</th><th>Who calls it</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td><code>create_deal</code></td><td>Client</td><td>Locks payment and records the criteria.</td></tr>
+        <tr><td><code>submit_delivery</code></td><td>Freelancer</td><td>Submits the delivery link.</td></tr>
+        <tr><td><code>evaluate</code></td><td>Anyone</td><td>Runs the validator check and settles the deal.</td></tr>
+        <tr><td><code>refund</code></td><td>Client</td><td>Returns payment after 3 rejected attempts.</td></tr>
+        <tr><td><code>decline_deal</code></td><td>Freelancer</td><td>Turns the job down and returns payment.</td></tr>
+        <tr><td><code>get_deal</code>, <code>get_deal_count</code></td><td>Anyone</td><td>Reads a deal's state.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="note"><strong>Limits today.</strong> This is a testnet prototype. The judge only sees the page text at the submitted link, so it works best for deliveries that can be checked from a public page. A deal has no deadline, so a client's funds stay locked unless the freelancer declines or uses up all attempts.</p>
+
+  <footer>Built for the GenLayer Project Explorer.</footer>
+</main>
+</body>
+</html>
